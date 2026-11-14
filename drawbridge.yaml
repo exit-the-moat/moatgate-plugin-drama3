@@ -1,0 +1,60 @@
+# Drawbridge plugin manifest (schema 1): runtime part (plan section 3) + distribution part (section 3b).
+schema: 1
+id: drama3
+version: 1.0.0
+display_name: "Drama 3 TTS (built with Fish Audio)"
+summary: "Text to speech on one p150a; the model's own voice or a consented voice reference"
+modality: tts
+api: [POST /v1/audio/speech]
+model_names: [drama3]
+runtime:
+  tt_metal: runtime:tt-metal-70222e90-drama3   # 1.x = fallback tree 70222e90 + patch; 2.x = unified release
+  entry: [python, -u, -m, adapter.server]
+  fake_entry: [python, -m, adapter.fake_runner]
+  close_marker: "drama3: device closed|DRAWBRIDGE_CLOSED"
+  phases:
+    - {match: "codec compile|backbone build", phase: cache_build}
+    - {match: "(?i)warm", phase: warmup}
+topologies:
+  - name: card
+    cards: 1
+    card_dram_gb: unmeasured
+    host_ram_gb: unmeasured
+    cpu_threads: unmeasured
+    max_concurrency: 1           # one stream (generate_fast.py); continuous batching (cbatch.py) later
+    queue_depth: 16
+    load_min: {cold: 10, warm: 0.2}
+    load_min_source: "public CLAUDE.md, Episode 0: first cold run ~10 min; warm load 11 s from page cache"
+    reset_after_stop: unclean
+    measured_on: [x16]           # numbers were measured on card 0 (x16); the x4 slot's effect is unmeasured
+models:
+  # TODO(phase 1a): the 2.x line converts the base weights locally; pin revisions before the first release.
+  - {repo: exit-the-moat/drama-3-exit-the-moat-tenstorrent-p150, revision: main, size_gb: unmeasured,
+     licence: "Fish Audio licence (see the model card)"}
+licence:
+  spdx: LicenseRef-Fish-Audio
+  summary: "Built with Fish Audio. The model licence is on the model card; read it before downloading."
+  restrictions:
+    - "No hosted TTS service for others without a separate licence from Fish Audio"
+    - "No imitation of an identifiable person's voice without their consent"
+    - "Fish Audio's watermark stays in the audio"
+fake: true
+requires:
+  plugin_api: 1
+  drawbridge: ">=0.1, <0.5"
+  runtime: runtime:tt-metal-70222e90-drama3
+  firmware: ">=19.15.0"
+  tt_kmd: ">=2.11.0"
+  arch: blackhole
+  boards: [p150a]
+build:
+  kind: runtime                  # 1.x builds the fallback tree; the kernels themselves are JIT-compiled at warm-up
+  steps:
+    - "TODO(phase 1a): build tt-metal 70222e90 + the Drama 3 patch in the builder (setup/build.sh; 19 min with 8 jobs)"
+permissions:
+  network_at_runtime: false
+  host_ram_gb: unmeasured
+  writes: [cache]
+facts:
+  - {fact: "RTF 0.381, first audio 0.41-0.47 s (--interactive)", source: "public CLAUDE.md, Episode 0"}
+  - {fact: "warm load 11 s from page cache, cold 183-186 s from SATA", source: "public CLAUDE.md, Episode 0"}
