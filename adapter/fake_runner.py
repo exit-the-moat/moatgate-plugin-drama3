@@ -1,15 +1,15 @@
-"""Fake runner for DRAWBRIDGE_FAKE=1: Drama 3's API shape without a card.
+"""Fake runner for MOATGATE_FAKE=1: Drama 3's API shape without a card.
 
 Splits the input at sentence ends into chunks of <= 130 characters (like the real wrapper will), returns one short
-tone per chunk as a single WAV, and reports the chunk count in an `x-drawbridge-chunks` header. voice: "none" or any id.
+tone per chunk as a single WAV, and reports the chunk count in an `x-moatgate-chunks` header. voice: "none" or any id.
 """
 
 import io
 import re
 import wave
 
-from drawbridge_runner import Runner
-from drawbridge_runner.fakes import fake_load, sine_wav
+from moatgate_runner import Runner
+from moatgate_runner.fakes import fake_load, sine_wav
 from fastapi import Request
 from fastapi.responses import JSONResponse, Response
 
@@ -65,7 +65,7 @@ def main() -> None:
             wf.setframerate(24000)
             wf.writeframes(frames)
         data = buf.getvalue()
-        headers = {"x-drawbridge-chunks": str(len(cs)), "x-drawbridge-voice": str(body.get("voice", "none"))}
+        headers = {"x-moatgate-chunks": str(len(cs)), "x-moatgate-voice": str(body.get("voice", "none"))}
         if fmt == "pcm":
             return Response(data[44:], media_type="audio/pcm", headers=headers)
         return Response(data, media_type="audio/wav", headers=headers)

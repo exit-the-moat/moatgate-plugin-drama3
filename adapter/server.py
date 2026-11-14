@@ -1,4 +1,4 @@
-"""Real runner: a long-lived server around Drama 3 (fish-drama3-p150) behind the Drawbridge runner contract.
+"""Real runner: a long-lived server around Drama 3 (fish-drama3-p150) behind the Moatgate runner contract.
 
 TODO(phase 0/1a, needs the cards; plan section 3 "Drama 3"):
 - wrap host/generate_fast.py (one stream, lowest time to first audio) or host/cbatch.py (continuous batching);
@@ -16,7 +16,7 @@ import sys
 
 def main() -> None:
     sys.stderr.write("drama3: the real card adapter is not implemented yet (phase 0/1a). "
-                     "Run Drawbridge with DRAWBRIDGE_FAKE=1 to use the fake runner.\n")
+                     "Run Moatgate with MOATGATE_FAKE=1 to use the fake runner.\n")
     sys.exit(2)
 
 
