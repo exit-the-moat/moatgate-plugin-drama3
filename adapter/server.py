@@ -1,23 +1,41 @@
-"""Real runner: a long-lived server around Drama 3 (fish-drama3-p150) behind the Moatgate runner contract.
+"""Real card runner: bridges Moatgate TTS streaming route to Drama 3 (Fish Audio on Blackhole)."""
 
-TODO(phase 0/1a, needs the cards; plan section 3 "Drama 3"):
-- wrap host/generate_fast.py (one stream, lowest time to first audio) or host/cbatch.py (continuous batching);
-- POST /v1/audio/speech: input, voice ("none" = the model's own voice, or a voice id from /data/voices with consent),
-  response_format wav | pcm | mp3 (mp3 via ffmpeg on the host CPU), streaming as chunked PCM;
-- warm up every suffix prefill bucket it will accept ("never compile while a trace is parked"), split long input at
-  sentence ends (<= 130 characters, like the channel's card_chunks);
-- clean device close on SIGTERM, then print the manifest's close line;
-- the converted weights on HF are tied to tt-metal 70222e90 (1.x); 2.x converts locally on the unified release.
-Never ship a voice reference of a real person as a default voice.
-"""
+from __future__ import annotations
 
+import os
 import sys
+from pathlib import Path
+
+PLUGIN_DIR = Path(__file__).resolve().parent.parent
 
 
 def main() -> None:
-    sys.stderr.write("drama3: the real card adapter is not implemented yet (phase 0/1a). "
-                     "Run Moatgate with MOATGATE_FAKE=1 to use the fake runner.\n")
-    sys.exit(2)
+    if os.environ.get("MOATGATE_FAKE", "").lower() in ("1", "true", "yes"):
+        from adapter import fake_runner
+
+        fake_runner.main()
+        return
+
+    from moatgate_runner import Runner
+    from moatgate_runner.bridge import HttpBridgeAdapter
+
+    r = Runner("drama3", close_marker=os.environ.get("MOATGATE_CLOSE_MARKER_TEXT", "MOATGATE_CLOSED"))
+    bridge = HttpBridgeAdapter(
+        r,
+        cmd_env_var="MOATGATE_DRAMA3_CMD",
+        script_candidates=[
+            PLUGIN_DIR / "serve.sh",
+            PLUGIN_DIR / "adapter" / "tts_server.py",
+            Path("/opt/drama3/serve.sh"),
+        ],
+        health_paths=("/health", "/ready"),
+        routes=("/v1/audio/speech",),
+    )
+    try:
+        r.run(bridge.load)
+    except Exception as exc:  # noqa: BLE001
+        sys.stderr.write(f"drama3 bridge error: {exc}\n")
+        sys.exit(2)
 
 
 if __name__ == "__main__":
