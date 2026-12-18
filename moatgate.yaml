@@ -1,7 +1,7 @@
 # Moatgate plugin manifest (schema 1): runtime part (plan section 3) + distribution part (section 3b).
 schema: 1
 id: drama3
-version: 1.1.0
+version: 1.1.1
 display_name: "Drama 3 TTS (built with Fish Audio)"
 summary: "Text to speech on one p150a; the model's own voice or a consented voice reference"
 modality: tts
