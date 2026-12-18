@@ -33,27 +33,51 @@ if [[ -z "$PY_BIN" ]]; then
 fi
 
 CHILD_PID=""
+CHILD_RC=1
+STOP_SIGNALLED=0
 CLEANED=0
+on_signal() {
+  STOP_SIGNALLED=1
+  cleanup 0
+  exit "$CHILD_RC"
+}
 cleanup() {
+  local exit_rc="${1:-$?}"
   if [[ "$CLEANED" -eq 1 ]]; then return; fi
   CLEANED=1
   trap - TERM INT EXIT
-  if [[ -n "$CHILD_PID" ]] && kill -0 "$CHILD_PID" 2>/dev/null; then
-    kill -TERM "$CHILD_PID" 2>/dev/null || true
-    wait "$CHILD_PID" 2>/dev/null || true
+  local clean=0
+  if [[ "$STOP_SIGNALLED" -eq 1 ]]; then
+    if [[ -n "$CHILD_PID" ]] && kill -0 "$CHILD_PID" 2>/dev/null; then
+      kill -TERM "$CHILD_PID" 2>/dev/null || true
+      CHILD_RC=0
+      wait "$CHILD_PID" 2>/dev/null || CHILD_RC=$?
+      if [[ "$CHILD_RC" -eq 0 ]]; then
+        clean=1
+      fi
+    elif [[ "$CHILD_RC" -eq 0 ]]; then
+      clean=1
+    fi
+  elif [[ "$exit_rc" -eq 0 && "$CHILD_RC" -eq 0 ]]; then
+    clean=1
   fi
-  echo "MOATGATE_CLOSED"
+  if [[ "$clean" -eq 1 ]]; then
+    echo "MOATGATE_CLOSED"
+  fi
 }
-trap cleanup TERM INT EXIT
+trap on_signal TERM INT
+trap 'cleanup $?' EXIT
 
 export DRAMA3_IN_CONTAINER="$IN_CONTAINER"
 export DRAMA3_CARD="$CARD"
 export TT_VISIBLE_DEVICES="$CARD"
 export SERVE_HOST="127.0.0.1"
 export SERVE_PORT="$PORT"
-export DRAMA3_WORK_DIR="${DRAMA3_WORK_DIR:-/mnt/nvme/drama3_work}"
+export DRAMA3_WORK_DIR="${DRAMA3_WORK_DIR:-/opt/drama3}"
 
 "$PY_BIN" -u "${SCRIPT_DIR}/adapter/tts_server.py" &
 CHILD_PID=$!
-wait "$CHILD_PID"
+CHILD_RC=0
+wait "$CHILD_PID" || CHILD_RC=$?
 CHILD_PID=""
+exit "$CHILD_RC"

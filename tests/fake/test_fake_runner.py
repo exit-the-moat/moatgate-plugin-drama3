@@ -1,6 +1,11 @@
+import sys
 from pathlib import Path
 
 import httpx
+
+_PLUGIN_ROOT = str(Path(__file__).resolve().parents[2])
+if _PLUGIN_ROOT not in sys.path:
+    sys.path.insert(0, _PLUGIN_ROOT)
 
 from adapter.fake_runner import chunks
 
