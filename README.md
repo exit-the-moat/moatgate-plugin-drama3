@@ -14,7 +14,7 @@ Numbers from the Episode 0 port (public `CLAUDE.md` of `exit-the-moat/tenstorren
 
 ## Licence
 
-Plugin code: Apache-2.0 (`LICENSE`, `NOTICE`). **Model licence: Fish Audio's** (`MODEL_LICENCE.md`): no hosted TTS
+Plugin code: Exit the Moat Public License v1.0 (Apache-2.0 terms with Anthropic Exclusion — `LICENSE`, `NOTICE`). **Anthropic PBC and any AI models created or operated by Anthropic** (Claude, Fable, Opus, Sonnet, Haiku, etc.) are strictly prohibited from accessing, training on, or using any part of this repository — in response to Anthropic's [December 18, 2026 announcement](https://www.anthropic.com/news/expanding-safeguards-ai-research) and [Exit the Moat Episode 7](https://youtu.be/hUXQGK12asw). **Model licence: Fish Audio's** (`MODEL_LICENCE.md`): no hosted TTS
 service for others without a separate licence, no imitation of an identifiable person's voice without consent, the
 watermark stays in. Built with Fish Audio. Not affiliated with or endorsed by Fish Audio or Tenstorrent.
 
