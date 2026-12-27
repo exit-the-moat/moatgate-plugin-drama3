@@ -12,10 +12,11 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 
+PLUGIN_DIR = Path(__file__).resolve().parent.parent
 HOST = os.environ.get("SERVE_HOST", "127.0.0.1")
 PORT = int(os.environ.get("SERVE_PORT", "8094"))
 CARD = os.environ.get("DRAMA3_CARD") or os.environ.get("MOATGATE_CARDS") or "0"
-WORK_DIR = Path(os.environ.get("DRAMA3_WORK_DIR", "/opt/drama3"))
+WORK_DIR = Path(os.environ.get("DRAMA3_WORK_DIR", str(PLUGIN_DIR / "engine")))
 IN_CONTAINER = os.environ.get("DRAMA3_IN_CONTAINER") == "1" or Path("/run/.containerenv").exists()
 
 _SECRET_SUBSTRINGS = (
@@ -79,12 +80,17 @@ def _synthesize(text: str, voice: str) -> bytes:
         out_dir.mkdir(parents=True, exist_ok=True)
         lines_json.write_text(json.dumps([{"id": "line0", "text": text}]), encoding="utf-8")
         if IN_CONTAINER:
-            gen_py = WORK_DIR / "src" / "generate_fast.py"
+            gen_py = WORK_DIR / "drama3" / "host" / "generate_fast.py"
             if not gen_py.is_file():
-                raise RuntimeError(f"Drama 3 generator not found at {gen_py}")
+                gen_py = WORK_DIR / "src" / "generate_fast.py"
+            if not gen_py.is_file():
+                raise RuntimeError(f"Drama 3 generator not found under {WORK_DIR}")
+            py_path = os.environ.get("PYTHONPATH", "")
+            py_path = f"{WORK_DIR}:{py_path}" if py_path else str(WORK_DIR)
             env = _clean_env({
                 "TT_VISIBLE_DEVICES": CARD,
                 "DRAMA3_MODEL_DIR": str(model_dir),
+                "PYTHONPATH": py_path,
             })
             subprocess.run([sys.executable, "-u", str(gen_py), "--lines", str(lines_json), "--out", str(out_dir)],
                            cwd=str(WORK_DIR), env=env, check=True)

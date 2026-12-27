@@ -26,7 +26,6 @@ def main() -> None:
         script_candidates=[
             PLUGIN_DIR / "serve.sh",
             PLUGIN_DIR / "adapter" / "tts_server.py",
-            Path("/opt/drama3/serve.sh"),
         ],
         health_paths=("/health", "/ready"),
         routes=("/v1/audio/speech",),

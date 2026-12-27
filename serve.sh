@@ -73,7 +73,7 @@ export DRAMA3_CARD="$CARD"
 export TT_VISIBLE_DEVICES="$CARD"
 export SERVE_HOST="127.0.0.1"
 export SERVE_PORT="$PORT"
-export DRAMA3_WORK_DIR="${DRAMA3_WORK_DIR:-/opt/drama3}"
+export DRAMA3_WORK_DIR="${DRAMA3_WORK_DIR:-${SCRIPT_DIR}/engine}"
 
 "$PY_BIN" -u "${SCRIPT_DIR}/adapter/tts_server.py" &
 CHILD_PID=$!
