@@ -9,7 +9,7 @@ sentence chunks of at most 130 characters like the real wrapper will). The real 
 port is a TODO (Moatgate roadmap phases 0 and 1a).
 
 Numbers from the Episode 0 port (public `CLAUDE.md` of `exit-the-moat/tenstorrent`): RTF 0.381, first audio
-0.41-0.47 s with `--interactive`, measured on card 0 (PCIe x16). Card DRAM, host RAM and CPU threads are
+0.41-0.47 s with `--interactive`, measured on a PCIe x16 card. Card DRAM, host RAM and CPU threads are
 **unmeasured** until phase 0.
 
 ## Licence
